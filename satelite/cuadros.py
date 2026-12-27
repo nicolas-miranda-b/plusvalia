@@ -1,4 +1,4 @@
-"""Empareja el color entre años, completa huecos y exporta cuadros: python cuadros.py <ciudad>
+"""Empareja el color entre años, completa huecos sin usar el futuro y exporta cuadros: python cuadros.py <ciudad>
 
 Salida: <ciudad>/natural/<año>.webp y <ciudad>/infra/<año>.webp (SWIR2, infrarrojo cercano, rojo) y los mapas de asentamientos de DLR recortados.
 """
@@ -14,7 +14,7 @@ from rasterio.enums import Resampling
 
 
 def cargar(c):
-    D = Path("compuestos") / c; A = sorted(int(p.stem) for p in D.glob("*.npy")); return A, np.stack([np.load(D / f"{a}.npy") for a in A]), json.load(open(D / "info.json"))
+    D = Path("compuestos") / c; A = sorted(int(p.stem) for p in D.glob("*.npy") if p.stem.isdigit())  # pareja.npy es una salida, no un año; return A, np.stack([np.load(D / f"{a}.npy") for a in A]), json.load(open(D / "info.json"))
 
 
 def emparejar(X):
@@ -29,12 +29,17 @@ def emparejar(X):
     return Y
 
 
-def completar(Y):
+def completar(Y, futuro=False):
+    """Rellena huecos con el último año **anterior** observado. Devuelve también qué píxeles son relleno.
+
+    Con ``futuro=True`` usa además años posteriores: sirve solo para que el video no tenga agujeros, nunca para medir ni predecir.
+    """
+    R = Y == 0
     for b in range(Y.shape[1]):
-        for paso in (range(1, len(Y)), range(len(Y) - 2, -1, -1)):
+        for paso in (range(1, len(Y)), range(len(Y) - 2, -1, -1))[: 2 if futuro else 1]:
             for t in paso:
                 k = t - 1 if paso.step == 1 else t + 1; h = Y[t, b] == 0; Y[t, b][h] = Y[k, b][h]
-    return Y
+    return Y, R.any(1)
 
 
 def dlr(c, info):
@@ -55,13 +60,13 @@ def dlr(c, info):
 
 
 def main(c):
-    A, X, info = cargar(c); print(A[0], A[-1], X.shape, flush=True); Y = completar(emparejar(X)); np.save(f"compuestos/{c}/pareja.npy", Y); S = Path("salida") / c
+    A, X, info = cargar(c); print(A[0], A[-1], X.shape, flush=True); Y, relleno = completar(emparejar(X)); np.save(f"compuestos/{c}/pareja.npy", Y); np.savez_compressed(f"compuestos/{c}/relleno.npz", anios=A, relleno=np.packbits(relleno, axis=-1)); S = Path("salida") / c; V, _ = completar(Y.copy(), futuro=True)
     for n in ("natural", "infra"): (S / n).mkdir(parents=True, exist_ok=True)
     # Un mismo contraste para todos los años: percentiles de la serie entera.
     for n, bs in (("natural", (2, 1, 0)), ("infra", (5, 3, 2))):
-        m = Y[:, :, ::8, ::8]; lim = [np.percentile(m[:, b], [.6, 99.4]) for b in bs]
+        m = V[:, :, ::8, ::8]; lim = [np.percentile(m[:, b], [.6, 99.4]) for b in bs]
         if n == "natural": lo = min(l[0] for l in lim); lim = [(l[0], l[1]) for l in lim]
-        for t, a in enumerate(A): Image.fromarray(np.stack([np.clip((Y[t, b].astype(np.float32) - l0) / (l1 - l0) * 255, 0, 255) for b, (l0, l1) in zip(bs, lim)], -1).astype(np.uint8)).save(S / n / f"{a}.webp", quality=82, method=5)
+        for t, a in enumerate(A): Image.fromarray(np.stack([np.clip((V[t, b].astype(np.float32) - l0) / (l1 - l0) * 255, 0, 255) for b, (l0, l1) in zip(bs, lim)], -1).astype(np.uint8)).save(S / n / f"{a}.webp", quality=82, method=5)
     R = dlr(c, info); np.savez_compressed(S / "dlr.npz", evo=np.where(R["evo"] > 0, R["evo"] - 1900, 0).astype(np.uint8), w19=(R["2019"] > 0).astype(np.uint8)); json.dump(info, open(S / "info.json", "w"), indent=1)
 
 
