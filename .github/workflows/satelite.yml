@@ -3,12 +3,24 @@ name: Satélite
 on:
   push:
     branches: [laboratorio/satelite]
-    paths: [satelite/tarea.sh]
+    paths: [satelite/tarea.sh, satelite/correr.json]
 permissions:
   contents: write
 concurrency: satelite
 jobs:
-  correr:
+  leer:
+    runs-on: ubuntu-latest
+    outputs: {ciudades: "${{ steps.c.outputs.c }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: echo "c=$(cat satelite/correr.json)" >> "$GITHUB_OUTPUT"
+  ciudad:
+    needs: leer
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: {ciudad: "${{ fromJson(needs.leer.outputs.ciudades) }}"}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
@@ -17,12 +29,20 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -q rasterio numpy scipy scikit-learn pillow requests
       - run: bash satelite/tarea.sh
-      - name: Guardar resultados
-        if: always()
-        run: |
-          test -d salida || exit 0
-          cp -r salida /tmp/salida; cd /tmp
-          git clone -q --depth 1 -b satelite-datos "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" d || { git init -q -b satelite-datos d; git -C d remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; }
-          cp -r salida/. d/; cd d
+        env: {CIUDAD: "${{ matrix.ciudad }}"}
+      - uses: actions/upload-artifact@v4
+        with: {name: "salida-${{ matrix.ciudad }}", path: salida, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: "compuestos-${{ matrix.ciudad }}", path: compuestos/*/*.npy, retention-days: 30, compression-level: 3}
+  guardar:
+    needs: ciudad
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: salida-*, merge-multiple: true, path: salida}
+      - run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git clone -q --depth 1 -b satelite-datos "$URL" d; cp -r salida/. d/; cd d; rm -f sonda.json
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "Resultados de la corrida ${{ github.run_number }}" || exit 0; git push -q origin satelite-datos
