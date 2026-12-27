@@ -1,0 +1,273 @@
+{
+ "epsg": 32720,
+ "transform": [
+  30.0,
+  0.0,
+  450030.0,
+  0.0,
+  -30.0,
+  8071020.0
+ ],
+ "ancho": 2200,
+ "alto": 2200,
+ "anios": {
+  "1984": {
+   "escenas": 5,
+   "satelites": "5555555",
+   "vacio": 0.0046,
+   "mediana_obs": 2.0
+  },
+  "1985": {
+   "escenas": 2,
+   "satelites": "55",
+   "vacio": 0.4937,
+   "mediana_obs": 1.0
+  },
+  "1986": {
+   "escenas": 11,
+   "satelites": "55555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 4.0
+  },
+  "1987": {
+   "escenas": 6,
+   "satelites": "445555555",
+   "vacio": 0.5198,
+   "mediana_obs": 0.0
+  },
+  "1988": {
+   "escenas": 19,
+   "satelites": "5555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "1989": {
+   "escenas": 16,
+   "satelites": "555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 6.0
+  },
+  "1990": {
+   "escenas": 13,
+   "satelites": "555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 6.0
+  },
+  "1991": {
+   "escenas": 14,
+   "satelites": "555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 6.0
+  },
+  "1992": {
+   "escenas": 17,
+   "satelites": "444555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "1993": {
+   "escenas": 14,
+   "satelites": "5555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 4.0
+  },
+  "1994": {
+   "escenas": 9,
+   "satelites": "555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "1995": {
+   "escenas": 18,
+   "satelites": "555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 4.0
+  },
+  "1996": {
+   "escenas": 18,
+   "satelites": "555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "1997": {
+   "escenas": 15,
+   "satelites": "555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "1998": {
+   "escenas": 12,
+   "satelites": "5555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 4.0
+  },
+  "1999": {
+   "escenas": 24,
+   "satelites": "5555555555555555555555557777777777",
+   "vacio": 0.0,
+   "mediana_obs": 10.0
+  },
+  "2000": {
+   "escenas": 25,
+   "satelites": "555555555555555577777777777777777777",
+   "vacio": 0.0,
+   "mediana_obs": 9.0
+  },
+  "2001": {
+   "escenas": 24,
+   "satelites": "555555555555555557777777777777777777",
+   "vacio": 0.0,
+   "mediana_obs": 9.0
+  },
+  "2002": {
+   "escenas": 16,
+   "satelites": "577777777777777777777777777777",
+   "vacio": 0.0,
+   "mediana_obs": 4.0
+  },
+  "2003": {
+   "escenas": 21,
+   "satelites": "555555555555555577777777777777",
+   "vacio": 0.0038,
+   "mediana_obs": 7.0
+  },
+  "2004": {
+   "escenas": 22,
+   "satelites": "55555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 7.0
+  },
+  "2005": {
+   "escenas": 15,
+   "satelites": "555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 7.0
+  },
+  "2006": {
+   "escenas": 16,
+   "satelites": "5555555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "2007": {
+   "escenas": 21,
+   "satelites": "55555555555555555555555555555",
+   "vacio": 0.0,
+   "mediana_obs": 10.0
+  },
+  "2008": {
+   "escenas": 27,
+   "satelites": "555555555555555577777777777777777777777",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "2009": {
+   "escenas": 13,
+   "satelites": "555555555555555555555",
+   "vacio": 0.0001,
+   "mediana_obs": 5.0
+  },
+  "2010": {
+   "escenas": 15,
+   "satelites": "555555555555557777777777",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "2011": {
+   "escenas": 18,
+   "satelites": "5555555555555557777777777",
+   "vacio": 0.0,
+   "mediana_obs": 5.0
+  },
+  "2012": {
+   "escenas": 21,
+   "satelites": "77777777777777777777777777777",
+   "vacio": 0.0016,
+   "mediana_obs": 5.0
+  },
+  "2013": {
+   "escenas": 20,
+   "satelites": "77777788888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 9.0
+  },
+  "2014": {
+   "escenas": 25,
+   "satelites": "888888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "2015": {
+   "escenas": 18,
+   "satelites": "88888888888888888888888888",
+   "vacio": 0.0001,
+   "mediana_obs": 6.0
+  },
+  "2016": {
+   "escenas": 18,
+   "satelites": "77777888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 6.0
+  },
+  "2017": {
+   "escenas": 28,
+   "satelites": "7777777777888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 11.0
+  },
+  "2018": {
+   "escenas": 24,
+   "satelites": "88888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 7.0
+  },
+  "2019": {
+   "escenas": 22,
+   "satelites": "888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "2020": {
+   "escenas": 25,
+   "satelites": "8888888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 8.0
+  },
+  "2021": {
+   "escenas": 24,
+   "satelites": "88888888888888888888888888888888888",
+   "vacio": 0.0,
+   "mediana_obs": 9.0
+  },
+  "2022": {
+   "escenas": 26,
+   "satelites": "8888888888888889999999999999999999",
+   "vacio": 0.0,
+   "mediana_obs": 12.0
+  },
+  "2023": {
+   "escenas": 27,
+   "satelites": "888888888888888888999999999999999999",
+   "vacio": 0.0,
+   "mediana_obs": 11.0
+  },
+  "2024": {
+   "escenas": 27,
+   "satelites": "888888888888899999999999999999999999",
+   "vacio": 0.0,
+   "mediana_obs": 12.0
+  },
+  "2025": {
+   "escenas": 27,
+   "satelites": "888888888888888899999999999999999999",
+   "vacio": 0.0,
+   "mediana_obs": 10.0
+  },
+  "2026": {
+   "escenas": 27,
+   "satelites": "888888888888888888899999999999999999",
+   "vacio": 0.0,
+   "mediana_obs": 9.0
+  }
+ }
+}
