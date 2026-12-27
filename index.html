@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es-BO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plusvalía SCZ · Consultoría inmobiliaria en Santa Cruz</title>
+<meta name="description" content="Compará departamentos, revisá una inversión o evaluá ubicaciones para tu próximo local en Santa Cruz de la Sierra con Nicolás Miranda Bastos.">
+<meta property="og:title" content="Plusvalía SCZ · Consultoría inmobiliaria">
+<meta property="og:description" content="Compará dos departamentos y probá cómo influyen la vacancia, los gastos y el precio de compra en la renta anual.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f7f5ed">
+<link rel="icon" href="marca.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<script src="ejemplo.js" defer></script>
+</head>
+<body>
+<header><div class="wrap nav"><a href="#inicio" class="brand"><img src="marca.svg" width="39" height="39" alt="">Plusvalía <small>SCZ</small></a>
+<nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#ejemplo">Comparador</a><a href="#metodo">Cómo trabajo</a></nav>
+<a class="btn navbtn" href="#contacto">Consultar <span aria-hidden="true">↗</span></a></div></header>
+<main id="inicio">
+<section class="wrap hero">
+<div><p class="eyebrow"><i></i>Santa Cruz de la Sierra · Bolivia</p>
+<h1>¿Cuánto conviene<br> pagar por un<br> <em>departamento?</em></h1>
+<p class="lead">Compará el precio pedido con propiedades similares y calculá cuánto te quedaría del alquiler después de gastos y meses sin inquilino.</p>
+<div class="buttons"><a href="#ejemplo" class="btn">Comparar dos opciones <span aria-hidden="true">↓</span></a><a class="textlink" href="#contacto">Pedir un análisis <span aria-hidden="true">↗</span></a></div>
+</div>
+<figure><img src="torre.svg" alt="Ilustración arquitectónica de una torre residencial con terrazas y vegetación tropical." width="660" height="646"><figcaption>01 &nbsp; / &nbsp; Estudio residencial <span>Ilustración conceptual</span></figcaption></figure>
+</section>
+<section id="servicios" class="wrap services">
+<p class="eyebrow"><i></i>Servicios de consultoría</p>
+<h2>¿Qué estás por decidir?</h2>
+<div class="cols">
+<article><span>01</span><h3>Comprar para alquilar</h3><p>Contrastamos dos o más departamentos. Recibís un rango de negociación condicionado a la renta, las expensas y los costos de entrada.</p><a href="#contacto" data-topic="Compra para alquiler">Evaluar una compra ↗</a></article>
+<article><span>02</span><h3>Desarrollar un edificio</h3><p>Revisamos la oferta cercana, los precios por m² y la mezcla de unidades. Identificamos qué supuestos de venta y normativa faltan confirmar.</p><a href="#contacto" data-topic="Proyecto inmobiliario">Revisar un proyecto ↗</a></article>
+<article><span>03</span><h3>Abrir una sucursal</h3><p>Comparamos locales según población cercana, acceso, competencia y solapamiento con la red actual. Recibís una lista priorizada para visitar.</p><a href="#contacto" data-topic="Expansión comercial">Comparar ubicaciones ↗</a></article>
+</div>
+</section>
+<section id="ejemplo"><div class="wrap">
+<p class="eyebrow"><i></i>Simulador · Datos ficticios en USD</p>
+<div class="intro"><h2>El alquiler más alto,<br>¿rinde más?</h2><p>Dos departamentos, dos estructuras de costos. Mové los controles para ver cuánto cambia la renta de cada uno. Los ajustes se quedan en tu navegador.</p></div>
+<div class="sim">
+<form id="supuestos">
+<fieldset><legend>Supuestos del ejemplo</legend>
+<label for="vacio">Tiempo sin inquilino por año <output for="vacio" id="meses">1 mes</output></label><input id="vacio" type="range" min="0" max="6" value="1" step="0.5">
+<label for="gastos">Gastos extra al mes por unidad <output for="gastos" id="extra">USD 0</output></label><input id="gastos" type="range" min="0" max="160" value="0" step="5">
+<label for="ajuste">Descuento sobre el precio de B <output for="ajuste" id="rebaja">0 %</output></label><input id="ajuste" type="range" min="0" max="20" step="1" value="0">
+<button type="reset">Restablecer valores ↺</button></fieldset>
+</form>
+<div class="tabla">
+<table aria-label="Ejemplo de renta anual por departamento"><thead><tr><th scope="col">Departamento</th><th scope="col">A · 46 m²</th><th scope="col">B · 54 m²</th></tr></thead>
+<tbody><tr><th scope="row">Precio de compra</th><td>70.000</td><td id="precio">86.000</td></tr>
+<tr><th scope="row">Gastos de entrada</th><td>3.000</td><td>4.000</td></tr>
+<tr><th scope="row">Alquiler mensual</th><td>510</td><td>620</td></tr>
+<tr><th scope="row">Costo fijo mensual</th><td>70</td><td>110</td></tr>
+<tr><th scope="row">Renta anual estimada</th><td id="netoA">4.770</td><td id="netoB">5.500</td></tr></tbody>
+<tfoot><tr><th scope="row">Rendimiento anual</th><td id="tasaA">6,53 %</td><td id="tasaB">6,11 %</td></tr></tfoot></table>
+<p id="lectura" aria-live="polite"></p></div>
+</div>
+<details><summary>Cómo se calcula y qué queda fuera</summary>
+<p>Multiplicamos el alquiler por los meses ocupados y descontamos doce meses de gastos fijos y extras del propietario. Dividimos ese resultado anual por el precio de compra más los gastos de entrada. Solo el precio de B recibe el descuento.</p>
+<p>Este cálculo simplificado es previo a impuestos y financiamiento. Excluye reventa, inflación y variación cambiaria. Las cifras se inventaron para explicar el método. No representan ofertas, una tasación ni una promesa de rendimiento.</p></details>
+</div></section>
+<section class="wrap metodo" id="metodo"><div><p class="eyebrow"><i></i>Cómo trabajo</p><h2>Del aviso a la<br> mesa de negociación.</h2><p class="by">Nicolás Miranda Bastos<br><span>Consultoría inmobiliaria y expansión comercial</span></p></div>
+<ol><li><h3>Definimos la decisión</h3><p>Acordamos el objetivo, el plazo, la moneda y las alternativas. Antes de empezar te envío el alcance y los honorarios.</p></li>
+<li><h3>Revisamos la evidencia</h3><p>Distingo precios pedidos de operaciones cerradas. Un aviso que desaparece no prueba una venta. Si faltan contratos o hay duplicados, lo vas a ver en el informe.</p></li>
+<li><h3>Evaluamos escenarios</h3><p>Recibís una síntesis para decidir, los cálculos y las preguntas pendientes. Si la evidencia es insuficiente, identifico qué dato podría cambiar la conclusión.</p></li></ol>
+</section>
+<section id="contacto"><div class="wrap"><p class="eyebrow"><i></i>Consulta inicial</p><h2>Contame qué estás evaluando.</h2><p>Para empezar alcanza con la zona, el tipo de inmueble y el plazo que tenés para decidir. Reservá los contratos y los documentos personales para una instancia privada.</p>
+<div class="buttons"><a id="correo" href="mailto:nicolasmbast@gmail.com?subject=Consulta%20inmobiliaria%20en%20Santa%20Cruz" class="btn">Escribir a Nicolás <span aria-hidden="true">↗</span></a><a class="textlink" href="mailto:nicolasmbast@gmail.com">nicolasmbast@gmail.com</a></div></div></section>
+</main>
+<footer class="wrap"><span>Plusvalía SCZ &nbsp; / &nbsp; Santa Cruz de la Sierra</span><span>Consultoría independiente. No recibo ni administro capital de terceros.</span><a href="#inicio">Volver arriba ↑</a></footer>
+</body></html>
