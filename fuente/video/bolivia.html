@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../estilo.css"><style>body{background:#0b2b45;color:#fff;overflow:hidden;width:100vw;height:100vh}canvas{position:absolute}.t{position:absolute}h1{max-width:none}.f{position:absolute;color:#c5d6de}
+.v h1{left:64px;top:96px;font-size:104px;width:950px}.v canvas{left:0;top:470px;width:1080px;height:900px}.v .n{left:64px;top:1390px}.v .a{font-size:250px}.v .h{font-size:96px;left:560px;top:1440px}.v .h small{font-size:34px}.v .m{left:64px;top:1622px;width:952px;font-size:33px}.v .f{left:64px;bottom:40px;font-size:23px;max-width:none}
+.h1h h1{left:90px;top:80px;font-size:86px;width:800px}.h1h canvas{left:860px;top:20px;width:1040px;height:1040px}.h1h .n{left:90px;top:330px}.h1h .a{font-size:240px}.h1h .h{font-size:96px;left:96px;top:580px}.h1h .h small{font-size:32px}.h1h .m{left:96px;top:760px;width:740px;font-size:30px}.h1h .f{left:96px;bottom:34px;font-size:21px;max-width:none}
+b{font-weight:680;font-stretch:70%;letter-spacing:-.03em;line-height:.85;display:block}.h{color:#d5eef0}.h small{display:block;color:#c5d6de;margin-bottom:10px}.m li{grid-template-columns:auto 1fr auto!important;font-size:inherit!important;padding:.22em 0!important}.m i{height:.5em!important}.m b{line-height:1.1;letter-spacing:0;font-stretch:85%;font-size:.97em}.m span{width:11.4em}</style>
+<body><h1 class="t" id="ti"></h1><canvas id="c"></canvas><div class="t n"><b class="a" id="an"></b></div><div class="t h"><small>hectáreas urbanas</small><b id="ha"></b></div><ul class="t m barras" id="mu"></ul><p class="f">Cada cuadrado, 100 hectáreas. Datos: MapBiomas Bolivia, colección 4 (CC BY 4.0). Plusvalía SCZ</p>
+<script type="module">
+window.GRABAR = 1; const { cargarBolivia, dibujante } = await import('../../js/bolivia.js'), { nf } = await import('../../js/gl.js');
+const v = innerHeight > innerWidth; document.body.className = v ? 'v' : 'h1h'; const B = await cargarBolivia('../../'), c = document.querySelector('#c'), D = dibujante(c, B, { margen: [10, 20, 10, 20] }), $ = i => document.getElementById(i), T = B.T, suave = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+// Segundos: país 0-11, entra a Santa Cruz 11-13, Santa Cruz 13-22, quieto hasta 25.
+window.DURA = 25; window.cuadro = s => {
+  const sc = s >= 12, t = sc ? Math.max(0, Math.min(1, (s - 13) / 8.5)) * (T + .7) : Math.max(0, Math.min(1, (s - .8) / 8.7)) * (T + .7), k = suave((s - 11) / 1.8), a = D.meta(-1), b = D.meta(0); D.v.otros = 1 - k; D.v.b = a.map((x, i) => x + (b[i] - x) * k);
+  const r = c.getBoundingClientRect(); D.pintar(sc || s < 11.2 ? t : T + 1, sc ? 0 : -1, r.width, r.height, 1); const i = Math.min(T - 1, Math.floor(t)), serie = sc ? B.J.deps[0].ha : B.tot;
+  $('ti').textContent = sc ? 'Santa Cruz sumó 50 mil hectáreas de ciudad' : 'Así crecieron las ciudades de Bolivia'; $('an').textContent = 1985 + i; $('ha').textContent = nf(serie[i]);
+  const l = (sc ? B.J.mun.filter(m => m[1] === 0) : B.J.deps.map(d => [d.n, 0, 0, d.ha])).map(m => [m[0], m[3][i]]).sort((x, y) => y[1] - x[1]).slice(0, 3), M = sc ? 28425 : 68542;
+  $('mu').innerHTML = l.map(([n, x]) => `<li><span>${n}</span><i style="--w:${x / M * 100}%"></i><b>${nf(x)}</b></li>`).join('');
+}; await document.fonts.ready; window.LISTO = 1;
+</script>

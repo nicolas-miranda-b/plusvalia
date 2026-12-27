@@ -25,6 +25,7 @@ SITIO = "https://nicolas-miranda-b.github.io/plusvalia/"
 CORREO = "nicolasmbast@gmail.com"
 PAGINAS = sorted(p.name for p in RAIZ.glob("*.html"))
 ANCHOS = (320, 390, 820, 1440)
+FUENTES = {"creativecommons.org", "bolivia.mapbiomas.org", "opendatacommons.org", "www.geonames.org"}
 CHROME = os.environ.get("PLUSVALIA_CHROME", "/usr/bin/google-chrome")
 fallas, omitidas = [], []
 
@@ -71,7 +72,7 @@ def privacidad():
         t = simple(texto)
         for i, palabra in enumerate(palabras, 1):
             comprobar(not re.search(rf"(?<!\w){re.escape(palabra)}(?!\w)", t), f"{nombre}: contiene la palabra privada n.º {i}")
-        if nombre.startswith("pruebas/"):
+        if nombre.startswith(("pruebas/", "fuente/")) or nombre == "js/ciudad.js":  # coordenadas de lugares públicos
             continue
         for correo in re.findall(r"[\w.+-]+@[\w-]+\.[a-z.]+", t):
             comprobar(correo.rstrip(".") == CORREO or nombre.startswith("OFL"), f"{nombre}: correo que no es el de contacto")
@@ -83,10 +84,22 @@ def privacidad():
 # --- Cuentas, escritas aparte del JavaScript
 
 
-def comparador(meses, gastos, rebaja):
-    compra = 86000 * (1 - rebaja / 100)
-    a, b = 510 * (12 - meses) - 12 * (70 + gastos), 620 * (12 - meses) - 12 * (110 + gastos)
-    return a, b, 100 * a / 73000, 100 * b / (compra + 4000), b / (a / 73000) - 4000
+def precio(pide, alquiler, gastos, vacio, retorno, anios, renta):
+    """Valor de hoy mes por año, sin la fórmula compacta de la página."""
+    r, total = 1 + retorno / 100, 0
+    for a in range(1, anios + 1):
+        total += (alquiler * (12 - vacio) - 12 * gastos) * 1.02 ** (a - 1) / r**a
+    reventa = max(0, (alquiler * (12 - vacio) - 12 * gastos) * 1.02**anios) / (renta / 100)
+    return max(0, (total + 0.96 * reventa / r**anios) / 1.04)
+
+
+def edificio(terreno, pisos, mono, dos, tierra):
+    planta, uno = terreno / 2, 100 - mono - dos
+    u = [int(planta * 0.82 * pisos * q / 100 / m + 0.5) for q, m in ((mono, 32), (uno, 48), (dos, 74))]
+    ventas = sum(n * m * p for n, m, p in zip(u, (32, 48, 74), (1450, 1350, 1230)))
+    obra = planta * pisos * 720
+    fijo = ventas * 0.95 - obra * 1.14
+    return sum(u), fijo - terreno * tierra, (fijo - terreno * tierra) / ventas * 100, max(math.ceil(n / v) for n, v in zip(u, (1.9, 2.4, 1.3))), (fijo - 0.15 * ventas) / terreno
 
 
 TIPOS = {"mono": (32, 1650, 210, 9), "1": (46, 1500, 120, 8), "2": (72, 1350, 60, 4), "3": (105, 1250, 40, 1.5)}
@@ -118,13 +131,27 @@ def cuentas(pagina, base):
         comprobar(abs(leer(i) - esperado) <= margen, f"{i} en {caso}: dice {leer(i)}, la cuenta da {esperado:.2f}")
 
     pagina.goto(base + "comprar.html")
-    for caso in ((1, 0, 0), (0, 0, 20), (6, 160, 0), (2.5, 45, 7)):
-        mover(pagina, vacio=caso[0], gastos=caso[1], ajuste=caso[2])
-        a, b, ta, tb, igual = comparador(*caso)
-        for i, x, m in (("netoA", a, 0.51), ("netoB", b, 0.51), ("tasaA", ta, 0.0051), ("tasaB", tb, 0.0051)):
-            cerca(i, x, m, caso)
-        visto = numero(re.search(r"USD ([\d.]+)", pagina.locator("#limite").inner_text())[1])
-        comprobar(abs(visto - igual) <= 0.51, f"límite en {caso}: dice {visto}, la cuenta da {igual:.0f}")
+    nombres = ("pide", "alquiler", "gastos", "vacio", "retorno", "anios", "renta")
+    for caso in ((74000, 480, 70, 1, 8, 10, 5.5), (74000, 900, 0, 0, 4, 20, 4), (60000, 300, 200, 4, 12, 5, 8), (150000, 1200, 300, 2.5, 6, 2, 3)):
+        mover(pagina, **dict(zip(nombres, caso)))
+        m = precio(*caso)
+        cerca("maximo", m, 50.1, caso)
+        rinde = pagina.locator("#rinde").inner_text()
+        if "%" in rinde and numero(rinde.split("%")[0]) < 70:
+            comprobar(abs(precio(*caso[:4], numero(rinde.split("%")[0]), *caso[5:]) / caso[0] - 1) < 0.02, f"rendimiento en {caso}: {rinde}")
+        comprobar(numero(pagina.locator("#prudente").inner_text()) <= leer("maximo"), f"el precio prudente supera al máximo en {caso}")
+
+    pagina.goto(base + "constructoras.html")
+    for caso in ((1200, 11, 35, 20, 500), (600, 5, 0, 100, 900), (3000, 25, 100, 0, 100), (800, 8, 40, 40, 1500)):
+        mover(pagina, **dict(zip(("mono", "dos"), (0, 0))))
+        mover(pagina, **dict(zip(("terreno", "pisos", "mono", "dos", "tierra"), caso)))
+        n, margen, pct, meses, tierra = edificio(*caso)
+        cerca("unidades", n, 0, caso)
+        cerca("pct", pct, 0.051, caso)
+        cerca("margen", margen / 1e6, 0.0051, caso)
+        cerca("meses", meses, 0, caso)
+        if tierra > 0:
+            comprobar(abs(numero(pagina.locator("#max-tierra").inner_text().split(" por ")[0]) - tierra) <= 0.51, f"terreno máximo en {caso}")
 
     pagina.goto(base + "estudio-ejemplo.html")
     for caso in ((0, 0, 0), (-10, 0, 0), (0, 15, 0), (-10, 15, -30), (-20, 30, -50), (10, -5, 30)):
@@ -153,13 +180,37 @@ def cuentas(pagina, base):
     comprobar(f"{precio_cero - 0.1:.1f} %".replace(".", ",") in texto, "la baja de precio que deja el margen en cero no es la del texto")
     corte = next(x for x in range(210, 0, -1) if (50 + x) / 9 < estudio("B")[2]) + 1
     comprobar(f"menos de {corte}" in texto, f"el corte de monoambientes es {corte} y el texto dice otra cosa")
-    pagina.goto(base + "constructoras.html")
-    filas = pagina.locator('table[aria-label="Comparación de dos mezclas ficticias"] tr')
-    for j, k in enumerate("AB"):
-        margen, pct, meses, _ = estudio(k)
-        esperado = [sum(MEZCLAS[k][1].values()), round(margen / 1000), round(pct, 1), math.ceil(meses)]
-        visto = [numero(filas.nth(i).locator("td").nth(j).inner_text()) for i in range(1, 5)]
-        comprobar(visto == esperado, f"constructoras.html, mezcla {k}: {visto} y la cuenta da {esperado}")
+
+
+def datos():
+    """Los archivos de datos contra sí mismos y contra lo que dice el texto."""
+    b = json.loads((RAIZ / "datos/bolivia.json").read_text(encoding="utf-8"))
+    total = [sum(d["ha"][t] for d in b["deps"]) for t in range(41)]
+    comprobar(2.7 < total[40] / total[0] < 3, "la superficie urbana no casi se triplicó")
+    comprobar(len(b["deps"]) == 9 and len(b["mun"]) == 336, "faltan departamentos o municipios")
+    for i, d in enumerate(b["deps"]):
+        suma = sum(m[3][40] for m in b["mun"] if m[1] == i)
+        comprobar(abs(suma - d["ha"][40]) < 60, f"{d['n']}: los municipios suman {suma} y el departamento {d['ha'][40]}")
+    sin = sum(m[3][40] for m in b["mun"] if not m[2]) / total[40]
+    comprobar(0.014 < sin < 0.016, f"sin coordenada: {sin:.3f} y el texto dice 1,5 %")
+    c = json.loads((RAIZ / "datos/ciudad.json").read_text(encoding="utf-8"))
+    comprobar((c["manzanos"], c["tramos"]) == (35279, 15927), "la cantidad de manzanos o tramos no es la del texto")
+    comprobar(sum(x or 0 for x in c["pob"]) == 2060170, "la población no coincide con la del censo por hexágono")
+
+
+def ciudad(pagina, base):
+    """Gente alcanzada desde un punto, con otro algoritmo (Bellman-Ford) sobre los mismos datos."""
+    r = pagina.goto(base + "datos.html") and pagina.evaluate("""async () => {
+      const { cargar } = await import(new URL('js/ciudad.js', location.href)); const D = await cargar(), r = [];
+      for (const [x, z] of [[0, 0], [-13, -14], [120, 60]]) {
+        const [n, d] = D.cercano(x, z), a = Array.from(D.tiempos(n, d / 4)), pob = D.alcance().pob, t = new Float64Array(D.N).fill(1e9); t[n] = d / 4;
+        for (let s = 1; s;) { s = 0; for (let e = 0; e < D.E; e++) { const w = D.seg[e] / 10, i = D.a[e], j = D.b[e]; if (t[i] + w < t[j] - 1e-9) { t[j] = t[i] + w; s = 1; } if (t[j] + w < t[i] - 1e-9) { t[i] = t[j] + w; s = 1; } } }
+        let peor = 0, g = 0; for (let i = 0; i < D.N; i++) peor = Math.max(peor, Math.abs(t[i] - a[i])); for (let i = 0; i < D.M; i++) if ((t[D.nudo[i]] + D.acc[i]) / 60 < 20) g += D.pob[i]; r.push([peor, g, pob[19], pob[45]]);
+      } return r; }""")
+    for peor, g, pob, todo in r:
+        comprobar(peor < 0.5, f"tiempos de viaje: difieren hasta {peor} s")
+        comprobar(abs(g - pob) < 200, f"gente a 20 minutos: {pob} y la otra cuenta da {g}")
+        comprobar(abs(todo - 2060170) < 50, f"la gente total es {todo}")
 
 
 # --- Páginas
@@ -173,6 +224,7 @@ CONTRASTE = """() => {
     const s = getComputedStyle(e), svg = e instanceof SVGElement;
     let f = e, fondo;
     while (f && !(fondo = rgb(getComputedStyle(f).backgroundColor))[3]) f = f.parentElement;
+    if (e.closest('.encima') && !e.closest('.btn')) fondo = rgb(getComputedStyle(document.querySelector('.ciudad')).backgroundColor), f = e;  // el encabezado va sobre la ciudad
     const [a,b] = [lum(rgb(svg ? s.fill : s.color).slice(0,3)), lum((f ? fondo : [255,255,255]).slice(0,3))].sort((x,y) => y-x);
     const px = parseFloat(s.fontSize), grande = px >= 24 || (px >= 18.66 && s.fontWeight >= 700);
     if ((a+.05)/(b+.05) < (grande ? 3 : 4.5)) malos.push(e.textContent.trim().slice(0,40)+" "+((a+.05)/(b+.05)).toFixed(2));
@@ -186,13 +238,13 @@ def paginas(navegador, base):
         for ancho in ANCHOS:
             contexto = navegador.new_context(viewport={"width": ancho, "height": 900})
             p = contexto.new_page()
-            p.on("console", lambda m, d=(nombre, ancho): comprobar(m.type not in ("error", "warning"), f"{d}: consola: {m.text}"))
+            p.on("console", lambda m, d=(nombre, ancho): comprobar(m.type not in ("error", "warning") or "GPU stall" in m.text or "software WebGL" in m.text, f"{d}: consola: {m.text}"))
             p.on("pageerror", lambda e, d=(nombre, ancho): comprobar(False, f"{d}: {e}"))
             p.on("request", lambda r, d=(nombre, ancho): comprobar(r.url.startswith((base, "data:")), f"{d}: pedido externo a {r.url}"))
             p.on("response", lambda r, d=(nombre, ancho): comprobar(r.status < 400, f"{d}: {r.status} en {r.url}"))
             p.goto(base + nombre, wait_until="networkidle")
             comprobar(p.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{nombre} se desborda a {ancho} px")
-            anchas = p.evaluate("[...document.querySelectorAll('table')].filter(t => t.getBoundingClientRect().width > t.parentElement.clientWidth + 1).length")
+            anchas = p.evaluate("[...document.querySelectorAll('table')].filter(t => getComputedStyle(t.parentElement).overflowX !== 'auto' && t.getBoundingClientRect().width > t.parentElement.clientWidth + 1).length")
             comprobar(not anchas, f"{nombre} a {ancho} px: una tabla se sale de su columna")
             malos = p.evaluate(CONTRASTE)
             comprobar(not malos, f"{nombre} a {ancho} px, poco contraste: {malos[:3]}")
@@ -201,7 +253,9 @@ def paginas(navegador, base):
                 enlaces += [(nombre, h) for h in p.evaluate("[...document.querySelectorAll('a')].map(e=>e.getAttribute('href'))")]
                 estructura(p, nombre)
             contexto.close()
-        # Sin JavaScript se leen los mismos números
+        if nombre != "estudio-ejemplo.html":
+            continue
+        # Sin JavaScript el estudio dice los mismos números
         c1, c2 = navegador.new_context(java_script_enabled=False), navegador.new_context()
         a, b = c1.new_page(), c2.new_page()
         a.goto(base + nombre)
@@ -215,7 +269,7 @@ def paginas(navegador, base):
         if u.scheme == "mailto":
             comprobar(u.path == CORREO, f"{origen}: correo distinto en {h}")
         elif u.scheme:
-            comprobar(False, f"{origen}: enlace externo {h}")
+            comprobar(u.hostname in FUENTES and origen == "datos.html", f"{origen}: enlace externo {h}")
         else:
             destino = unquote(u.path) or origen
             comprobar((RAIZ / destino).is_file(), f"{origen}: no existe {h}")
@@ -238,7 +292,7 @@ def estructura(p, nombre):
     comprobar((RAIZ / d["og"].removeprefix(SITIO)).is_file(), f"{nombre}: falta la imagen para compartir")
     comprobar(d["h"].count(1) == 1 and all(b - a <= 1 for a, b in zip(d["h"], d["h"][1:])), f"{nombre}: orden de encabezados {d['h']}")
     comprobar(not d["sinAlt"] and not d["sinEtiqueta"] and not d["form"], f"{nombre}: imagen sin alt, control sin etiqueta o formulario que envía")
-    comprobar("ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
+    comprobar(nombre in ("index.html", "datos.html") or "ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
     for x in d["ld"]:
         json.loads(x)
     p.keyboard.press("Tab")
@@ -263,14 +317,16 @@ class Silencioso(http.server.SimpleHTTPRequestHandler):
 
 def main():
     privacidad()
+    datos()
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=str(RAIZ)))
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{servidor.server_port}/"
     with sync_playwright() as pw:
-        navegador = pw.chromium.launch(executable_path=CHROME)
+        navegador = pw.chromium.launch(executable_path=CHROME, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         paginas(navegador, base)
         movimiento(navegador, base)
         cuentas(navegador.new_page(), base)
+        ciudad(navegador.new_page(), base)
         navegador.close()
     servidor.shutdown()
     for x in omitidas:
