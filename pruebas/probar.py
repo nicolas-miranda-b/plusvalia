@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 SITIO = "https://nicolas-miranda-b.github.io/plusvalia/"
 CORREO = "nicolasmbast@gmail.com"
-PAGINAS = sorted(p.name for p in RAIZ.glob("*.html"))
+PAGINAS = sorted(p.name for p in RAIZ.glob("*.html") if p.name != "404.html")  # la 404 se revisa aparte
 ANCHOS = (320, 390, 820, 1440)
 FUENTES = {"creativecommons.org", "bolivia.mapbiomas.org", "opendatacommons.org", "www.geonames.org"}
 CHROME = os.environ.get("PLUSVALIA_CHROME", "/usr/bin/google-chrome")
@@ -51,11 +51,11 @@ PATRONES = {
 
 
 def textos():
-    lista = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=RAIZ, capture_output=True, text=True, check=True)
+    lista = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", check=True)
     for nombre in filter(None, lista.stdout.split("\0")):
         ruta = RAIZ / nombre
         if ruta.suffix == ".pdf":
-            r = subprocess.run(["pdftotext", str(ruta), "-"], capture_output=True, text=True, check=True)
+            r = subprocess.run(["pdftotext", "-enc", "UTF-8", str(ruta), "-"], capture_output=True, text=True, encoding="utf-8", check=True)
             paginas = r.stdout.split("\f")[:-1]
             comprobar(paginas and all("ficticio" in simple(p) for p in paginas), f"{nombre}: una página no dice que es ficticia")
             yield nombre, r.stdout
@@ -93,13 +93,69 @@ def precio(pide, alquiler, gastos, vacio, retorno, anios, renta):
     return max(0, (total + 0.96 * reventa / r**anios) / 1.04)
 
 
-def edificio(terreno, pisos, mono, dos, tierra):
-    planta, uno = terreno / 2, 100 - mono - dos
-    u = [int(planta * 0.82 * pisos * q / 100 / m + 0.5) for q, m in ((mono, 32), (uno, 48), (dos, 74))]
+def edificio(terreno, pisos, tierra, u):
+    """Dinero del edificio a partir de las unidades que muestra la página. Que esas unidades entren se comprueba en ``torre``."""
     ventas = sum(n * m * p for n, m, p in zip(u, (32, 48, 74), (1450, 1350, 1230)))
-    obra = planta * pisos * 720
-    fijo = ventas * 0.95 - obra * 1.14
-    return sum(u), fijo - terreno * tierra, (fijo - terreno * tierra) / ventas * 100, max(math.ceil(n / v) for n, v in zip(u, (1.9, 2.4, 1.3))), (fijo - 0.15 * ventas) / terreno
+    fijo = ventas * 0.95 - terreno / 2 * pisos * 720 * 1.14
+    meses = max(math.ceil(n / v - 1e-9) if n else 0 for n, v in zip(u, (1.9, 2.4, 1.3)))
+    return fijo - terreno * tierra, (fijo - terreno * tierra) / ventas * 100, meses, (fijo - 0.15 * ventas) / terreno
+
+
+def torre(pagina, base):
+    """Las 281.589 combinaciones de la auditoría: ninguna vende metros que no existen, ni en el total ni en un piso."""
+    pagina.goto(base + "constructoras.html")
+    r = pagina.evaluate("""async () => {
+      const { proyecto, TIPO, REGLA, acomodar } = await import(new URL('js/torre.js', location.href)); let n = 0, total = 0, planta = 0, vacias = 0, max = 0, distinto = 0;
+      for (let t = 400; t <= 3000; t += 50) for (let f = 3; f <= 25; f++) for (let m = 0; m <= 100; m += 5) for (let d = 0; d <= 100 - m; d += 5) {
+        const p = proyecto({ terreno: t, pisos: f, mono: m, dos: d, tierra: 500 }), tope = t * REGLA.ocupa * REGLA.util; n++; let s = 0;
+        for (const q of p.porPiso) { const x = q.reduce((a, k, i) => a + k * TIPO[i].m2, 0); s += x; if (x > tope + 1e-6) planta++; }
+        if (s > tope * f + 1e-6) total++; if (!p.tot) vacias++; if (p.tot > max) max = p.tot; if (p.n.reduce((a, k) => a + k, 0) !== p.tot) distinto++;
+      }
+      const c = proyecto({ terreno: 400, pisos: 4, mono: 100, dos: 0, tierra: 225 }), D = acomodar(proyecto({ terreno: 3000, pisos: 25, mono: 100, dos: 0, tierra: 500 })).U.length;
+      return { n, total, planta, vacias, max, distinto, c: [c.tot, c.venta, c.pct, c.maxTierra], D }; }""")
+    comprobar(r["n"] == 281589, f"se barrieron {r['n']} edificios")
+    comprobar(r["total"] == r["planta"] == r["distinto"] == 0, f"edificios que venden de más: {r}")
+    comprobar(r["max"] <= 1000 and r["D"] == r["max"], f"el dibujo muestra {r['D']} de {r['max']} unidades")
+    comprobar(r["c"][:2] == [20, 928000] and abs(r["c"][2] - 0.1454) < 5e-5 and abs(r["c"][3] - 214.40) < 0.005, f"caso de 400 m² y 4 pisos: {r['c']}")
+
+
+def extremos(pagina, base):
+    """Dos años y una venta: la tasa sale de una ecuación de segundo grado, sin iterar. Y el valor a esa tasa devuelve el precio."""
+    pagina.goto(base + "comprar.html")
+    for precio_, alquiler, gastos, vacio, renta in ((20000, 1200, 0, 0, 3), (150000, 150, 145, 0, 9), (40000, 600, 50, 1, 4), (90000, 500, 60, 1, 6)):
+        a, b = precio_ * 1.04, alquiler * (12 - vacio) - gastos * 12
+        c = b * 1.02 + b * 1.02**2 * 0.96 / (renta / 100)
+        real = 100 * ((b + math.sqrt(b * b + 4 * a * c)) / (2 * a) - 1)
+        e = {"alquiler": alquiler, "gastos": gastos, "vacio": vacio, "renta": renta, "anios": 2, "retorno": 8}
+        tasa, vuelta = pagina.evaluate("""async ([e, p]) => { const { retornoDe, precioMaximo } = await import(new URL('js/precio.js', location.href)); const r = retornoDe(e, p); return [r, precioMaximo({ ...e, retorno: r })]; }""", [e, precio_])
+        comprobar(abs(tasa - real) < 0.01, f"rendimiento extremo: dice {tasa:.2f} % y la ecuación da {real:.2f} %")
+        comprobar(abs(vuelta / precio_ - 1) < 1e-4, f"a la tasa {tasa:.2f} % el valor es {vuelta:.0f} y no {precio_}")
+
+
+def ubicaciones(pagina, base):
+    """El cálculo del navegador contra el de Python, que usa la red sin simplificar, y las cuentas de la tabla entre sí."""
+    ref = json.loads((RAIZ / "pruebas/lugares_referencia.json").read_text(encoding="utf-8"))
+    pagina.goto(base + "ubicaciones.html")
+    pagina.wait_for_function("window.UBICACIONES && document.querySelector('#local tbody').children.length", timeout=90000)
+    v = pagina.evaluate("""async ref => { const { L } = window.UBICACIONES, me = { farmacia: await L.mercado('farmacia'), supermercado: await L.mercado('supermercado') };
+      return ref.map(s => { const [x, y] = L.aM(s.lat, s.lon), o = {}; for (const m in s.modos) for (const c in s.modos[m]) { const e = L.estudiar(x, y, m, +c); o[m + c] = [e.hogares, Object.values(e.comercios).reduce((a, b) => a + b)]; } for (const r in me) o[r] = L.evaluar(me[r], x, y); return o; }); }""", ref)
+    for s, o in zip(ref, v):
+        for m, cs in s["modos"].items():
+            for c, w in cs.items():
+                dif = abs(o[m + c][0] - w["hogares"])
+                comprobar(dif <= max(70, 0.05 * w["hogares"]), f"{s['sitio']}, {m} {c} min: el navegador da {o[m + c][0]:.0f} hogares y Python {w['hogares']}")
+        for r in ("farmacia", "supermercado"):
+            comprobar(abs(o[r]["equivalentes"] - s[r]["hogares_equivalentes"]) <= max(12, 0.05 * s[r]["hogares_equivalentes"]), f"{s['sitio']}, {r}: {o[r]['equivalentes']:.0f} contra {s[r]['hogares_equivalentes']}")
+    r = pagina.evaluate("""() => { const { L } = window.UBICACIONES, a = L.estudiar(-1500, 900, 'auto', 10), b = L.estudiar(-900, 700, 'auto', 10), s = L.solapar(a, b), l = L.estudiar(-1500, 900, 'auto', 10, true); return [a.hogares, b.hogares, s.soloA + s.ambos, s.soloB + s.ambos, s.union, l.hogares]; }""")
+    comprobar(abs(r[0] - r[2]) < 1 and abs(r[1] - r[3]) < 1 and r[4] <= r[0] + r[1] and r[5] >= r[0], f"el solapamiento no cierra: {r}")
+    # Mover un punto y cambiar de rubro actualiza la tabla
+    antes = pagina.inner_text("#tabla tbody")
+    pagina.select_option("#sitio-a", "Cotoca")
+    pagina.wait_for_function("t => document.querySelector('#tabla tbody').innerText !== t", arg=antes)
+    pagina.wait_for_function("document.querySelector('#mun-a').textContent === 'Cotoca'")
+    comprobar("dos municipios" in pagina.inner_text("#avisos"), "no avisa que son dos municipios")
+    pagina.check("[name=modo][value=pie]", force=True)
+    pagina.wait_for_function("!document.querySelector('#tabla tbody').innerText.includes('calle libre')")
 
 
 TIPOS = {"mono": (32, 1650, 210, 9), "1": (46, 1500, 120, 8), "2": (72, 1350, 60, 4), "3": (105, 1250, 40, 1.5)}
@@ -142,11 +198,12 @@ def cuentas(pagina, base):
         comprobar(numero(pagina.locator("#prudente").inner_text()) <= leer("maximo"), f"el precio prudente supera al máximo en {caso}")
 
     pagina.goto(base + "constructoras.html")
-    for caso in ((1200, 11, 35, 20, 500), (600, 5, 0, 100, 900), (3000, 25, 100, 0, 100), (800, 8, 40, 40, 1500)):
+    for caso in ((1200, 11, 35, 20, 500), (600, 5, 0, 100, 900), (3000, 25, 100, 0, 100), (800, 8, 40, 40, 1500), (400, 4, 100, 0, 225)):
         mover(pagina, **dict(zip(("mono", "dos"), (0, 0))))
         mover(pagina, **dict(zip(("terreno", "pisos", "mono", "dos", "tierra"), caso)))
-        n, margen, pct, meses, tierra = edificio(*caso)
-        cerca("unidades", n, 0, caso)
+        u = pagina.evaluate("""async ([terreno, pisos, mono, dos, tierra]) => (await import(new URL('js/torre.js', location.href))).proyecto({ terreno, pisos, mono, dos, tierra }).n""", list(caso))
+        margen, pct, meses, tierra = edificio(caso[0], caso[1], caso[4], u)
+        cerca("unidades", sum(u), 0, caso)
         cerca("pct", pct, 0.051, caso)
         cerca("margen", margen / 1e6, 0.0051, caso)
         cerca("meses", meses, 0, caso)
@@ -283,7 +340,7 @@ def estructura(p, nombre):
     d = p.evaluate("""() => { const m = s => document.querySelector(s)?.content || document.querySelector(s)?.href || "";
       return {titulo: document.title, lang: document.documentElement.lang, desc: m("meta[name=description]"), canon: m("link[rel=canonical]"), og: m('meta[property="og:image"]'),
       h: [...document.querySelectorAll("h1,h2,h3")].map(e => +e.tagName[1]), sinAlt: document.querySelectorAll("img:not([alt])").length,
-      sinEtiqueta: [...document.querySelectorAll("input")].filter(e => !e.labels.length).length, form: document.querySelectorAll("form[action]").length,
+      sinEtiqueta: [...document.querySelectorAll("input,select")].filter(e => !e.labels.length).length, form: document.querySelectorAll("form[action]").length,
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(e => e.textContent)}; }""")
     comprobar(20 <= len(d["titulo"]) <= 75, f"{nombre}: título de {len(d['titulo'])} letras")
     comprobar(70 <= len(d["desc"]) <= 165, f"{nombre}: descripción de {len(d['desc'])} letras")
@@ -292,7 +349,7 @@ def estructura(p, nombre):
     comprobar((RAIZ / d["og"].removeprefix(SITIO)).is_file(), f"{nombre}: falta la imagen para compartir")
     comprobar(d["h"].count(1) == 1 and all(b - a <= 1 for a, b in zip(d["h"], d["h"][1:])), f"{nombre}: orden de encabezados {d['h']}")
     comprobar(not d["sinAlt"] and not d["sinEtiqueta"] and not d["form"], f"{nombre}: imagen sin alt, control sin etiqueta o formulario que envía")
-    comprobar(nombre in ("index.html", "datos.html") or "ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
+    comprobar(nombre in ("index.html", "datos.html", "ubicaciones.html") or "ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
     for x in d["ld"]:
         json.loads(x)
     p.keyboard.press("Tab")
@@ -300,6 +357,11 @@ def estructura(p, nombre):
     for _ in range(12):
         p.keyboard.press("Tab")
         comprobar(p.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none", f"{nombre}: foco sin marca visible")
+
+
+def perdida():
+    t = (RAIZ / "404.html").read_text(encoding="utf-8")
+    comprobar(f'<base href="{SITIO}">' in t and "index.html" in t and "404" not in (RAIZ / "sitemap.xml").read_text(), "404.html: falta la dirección base, un camino de vuelta o está en el mapa del sitio")
 
 
 def movimiento(navegador, base):
@@ -318,6 +380,7 @@ class Silencioso(http.server.SimpleHTTPRequestHandler):
 def main():
     privacidad()
     datos()
+    perdida()
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Silencioso, directory=str(RAIZ)))
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{servidor.server_port}/"
@@ -327,6 +390,9 @@ def main():
         movimiento(navegador, base)
         cuentas(navegador.new_page(), base)
         ciudad(navegador.new_page(), base)
+        torre(navegador.new_page(), base)
+        extremos(navegador.new_page(), base)
+        ubicaciones(navegador.new_page(), base)
         navegador.close()
     servidor.shutdown()
     for x in omitidas:

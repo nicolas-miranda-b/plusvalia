@@ -3,7 +3,8 @@
 import { escena, motorDe, quieto, nf, rgb, $ } from './gl.js';
 
 const FONDO = '#4d0b20', SUELO = '#630f29', HIELO = rgb('#e4f7f8'), CERCA = rgb('#ffffff'), LEJOS = rgb('#93304c'), VIA = rgb('#8f2a45'), SOL = rgb('#ffd23f');
-const LUGARES = [['Plaza 24 de Septiembre', 0, 0], ['Equipetrol', -17.7668, -63.1958], ['Urubó', -17.755, -63.232], ['Plan Tres Mil', -17.829, -63.12], ['Warnes', -17.5103, -63.1645], ['Cotoca', -17.7538, -62.9969], ['La Guardia', -17.8967, -63.3233], ['Viru Viru', -17.6448, -63.1354]];
+// En orden de prioridad: si dos nombres se pisan, se ve el primero.
+const LUGARES = [['Plaza 24 de Septiembre', 0, 0], ['Urubó', -17.755, -63.232], ['Plan Tres Mil', -17.829, -63.12], ['Warnes', -17.5103, -63.1645], ['Cotoca', -17.7538, -62.9969], ['La Guardia', -17.8967, -63.3233], ['Viru Viru', -17.6448, -63.1354], ['Equipetrol', -17.7668, -63.1958]];
 const LAT0 = -17.7833, LON0 = -63.1821, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110650;
 export const aXY = (la, lo) => la ? [(lo - LON0) * KX / 100, -(la - LAT0) * KY / 100] : [0, 0];
 
@@ -84,7 +85,7 @@ export function montar(lienzo, D, { rotulos, alCambiar } = {}) {
       if (nuevo) { let mx = 0; const f = quieto ? 1 : 1 - Math.exp(-dt * 11); for (let i = 0; i < M; i++) { const d = t[i] - ta[i]; ta[i] += d * f; if (d > mx || -d > mx) mx = Math.abs(d); } for (let i = 0; i < E; i++) tva[i] += (tv[i] - tva[i]) * f; if (mx < .05) nuevo = false; else sigue = true; pintar(); }
       const e = cam.dist * .012; pin.pos.set([est.x, 0, est.z, est.x, e * 5, est.z]); pin.tam.set([e * .28, e * 5, e * .28, .6, e * 1.5, e * 1.5, e * 1.5, .6]); for (const i of [0, 1]) pin.col.set([...SOL, 255], i * 4); pin.subir('pos', 'tam', 'col');
       S.est.niebla = [cam.dist * 1.15, cam.dist * 2.6]; S.dibujar();
-      for (const [s, x, z] of et) { const p = S.aPantalla(x, 1.5, z); const ok = p && p[0] > 8 && p[0] < S.est.W - 8 && p[1] > 60 && p[1] < S.est.Hh && p[2] < cam.dist * 2; s.style.transform = ok ? `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)` : 'translate(-999px,0)'; }
+      const puestos = []; for (const [s, x, z] of et) { const p = S.aPantalla(x, 1.5, z); const ok = p && p[0] > 8 && p[0] < S.est.W - 8 && p[1] > 60 && p[1] < S.est.Hh && p[2] < cam.dist * 2 && !puestos.some(q => Math.abs(q[1] - p[1]) < 19 && p[0] < q[0] + q[2] + 10 && q[0] < p[0] + s.offsetWidth + 10); if (ok) puestos.push([p[0], p[1], s.offsetWidth]); s.style.transform = ok ? `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)` : 'translate(-999px,0)'; }
       return sigue;
     },
     mover(x, z) { const r = Math.hypot(x, z), m = 420; if (r > m) { x *= m / r; z *= m / r; } est.x = x; est.z = z; calcular(); },

@@ -7,7 +7,8 @@ export function precioMaximo({ alquiler, gastos, vacio, retorno, anios, renta },
   for (let a = 1; a <= anios + 1; a++) { neto = (alquiler * (12 - vacio) - gastos * 12) * (1 + sube) ** (a - 1); if (a <= anios) { f /= q; v += neto * f; } }
   return Math.max(0, (v + Math.max(0, neto) / (renta / 100) * (1 - FIJO.venta) * f) / (1 + FIJO.entrada));
 }
-export function retornoDe(e, precio) { let a = -60, b = 80; if (precioMaximo({ ...e, retorno: a }) < precio) return null; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; precioMaximo({ ...e, retorno: m }) > precio ? a = m : b = m; } return a; }
+// Tasa anual que hace que los flujos valgan justo ese precio. null: los flujos no devuelven nada. Se busca hasta encerrar la respuesta.
+export function retornoDe(e, precio) { let a = -99.99, b = 50; if (precioMaximo({ ...e, retorno: a }) <= precio) return null; while (precioMaximo({ ...e, retorno: b }) > precio) { b *= 2; if (b > 1e6) return Infinity; } for (let i = 0; i < 100; i++) { const m = (a + b) / 2; precioMaximo({ ...e, retorno: m }) > precio ? a = m : b = m; } return a; }
 // Los mismos sorteos siempre: al mover un control cambia el supuesto, no la suerte.
 let sem = 7; const u = () => { sem = (sem + 0x6D2B79F5) | 0; let t = Math.imul(sem ^ sem >>> 15, 1 | sem); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, z = () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
 const S = Array.from({ length: FIJO.n }, () => [z(), u(), z(), z(), u()]);
@@ -21,7 +22,7 @@ if (f) {
   function calcular() {
     const e = Object.fromEntries(C.map(k => [k, +f.elements[k].value])); for (const k of C) { $(`#${k}-v`).textContent = uni[k](e[k]); const i = f.elements[k]; i.style.setProperty('--p', (i.value - i.min) / (i.max - i.min) * 100 + '%'); }
     const m = precioMaximo(e), esc = escenarios(e), pru = esc[Math.floor(FIJO.n * .25)], ok = esc.reduce((s, x) => s + (x >= e.pide), 0) / FIJO.n, tir = retornoDe(e, e.pide);
-    $('#maximo').textContent = nf(Math.round(m / 100) * 100); $('#prudente').textContent = 'USD ' + nf(Math.round(pru / 100) * 100); $('#rinde').textContent = tir == null ? 'pierde todo' : nf(tir, 1) + ' % al año';
+    $('#maximo').textContent = nf(Math.round(m / 100) * 100); $('#prudente').textContent = 'USD ' + nf(Math.round(pru / 100) * 100); $('#rinde').textContent = tir == null ? 'no se recupera nada' : tir === Infinity ? 'fuera del rango calculado' : nf(tir, 1).replace('-', '−') + ' % al año';
     const d = e.pide - m; $('#veredicto').textContent = d > 0 ? `Piden USD ${nf(Math.round(d / 100) * 100)} más de lo que aguanta.` : `Hay USD ${nf(Math.round(-d / 100) * 100)} de margen sobre lo que piden.`; $('#veredicto').dataset.mal = d > 0;
     $('#cuantos').textContent = `En ${nf(ok * 100)} de cada 100 escenarios, pagar lo que piden alcanza tu ${uni.retorno(e.retorno)}.`;
     const X0 = 0, X1 = 160000, K = 64, h = new Float64Array(K); for (const x of esc) h[Math.min(K - 1, Math.floor((x - X0) / (X1 - X0) * K))]++; const de = antes ? [...antes] : h.map(() => 0), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 260; cancelAnimationFrame(cuadro);
