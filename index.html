@@ -1,71 +1,41 @@
 <!doctype html>
-<html lang="es-BO">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plusvalía SCZ · Consultoría inmobiliaria en Santa Cruz</title>
-<meta name="description" content="Compará departamentos, revisá una inversión o evaluá ubicaciones para tu próximo local en Santa Cruz de la Sierra con Nicolás Miranda Bastos.">
-<meta property="og:title" content="Plusvalía SCZ · Consultoría inmobiliaria">
-<meta property="og:description" content="Compará dos departamentos y probá cómo influyen la vacancia, los gastos y el precio de compra en la renta anual.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#f7f5ed">
-<link rel="icon" href="marca.svg" type="image/svg+xml">
-<link rel="stylesheet" href="estilo.css">
-<script src="ejemplo.js" defer></script>
-</head>
-<body>
-<header><div class="wrap nav"><a href="#inicio" class="brand"><img src="marca.svg" width="39" height="39" alt="">Plusvalía <small>SCZ</small></a>
-<nav aria-label="Principal"><a href="#servicios">Servicios</a><a href="#ejemplo">Comparador</a><a href="#metodo">Cómo trabajo</a></nav>
-<a class="btn navbtn" href="#contacto">Consultar <span aria-hidden="true">↗</span></a></div></header>
-<main id="inicio">
-<section class="wrap hero">
-<div><p class="eyebrow"><i></i>Santa Cruz de la Sierra · Bolivia</p>
-<h1>¿Cuánto conviene<br> pagar por un<br> <em>departamento?</em></h1>
-<p class="lead">Compará el precio pedido con propiedades similares y calculá cuánto te quedaría del alquiler después de gastos y meses sin inquilino.</p>
-<div class="buttons"><a href="#ejemplo" class="btn">Comparar dos opciones <span aria-hidden="true">↓</span></a><a class="textlink" href="#contacto">Pedir un análisis <span aria-hidden="true">↗</span></a></div>
-</div>
-<figure><img src="torre.svg" alt="Ilustración arquitectónica de una torre residencial con terrazas y vegetación tropical." width="660" height="646"><figcaption>01 &nbsp; / &nbsp; Estudio residencial <span>Ilustración conceptual</span></figcaption></figure>
-</section>
-<section id="servicios" class="wrap services">
-<p class="eyebrow"><i></i>Servicios de consultoría</p>
-<h2>¿Qué estás por decidir?</h2>
-<div class="cols">
-<article><span>01</span><h3>Comprar para alquilar</h3><p>Contrastamos dos o más departamentos. Recibís un rango de negociación condicionado a la renta, las expensas y los costos de entrada.</p><a href="#contacto" data-topic="Compra para alquiler">Evaluar una compra ↗</a></article>
-<article><span>02</span><h3>Desarrollar un edificio</h3><p>Revisamos la oferta cercana, los precios por m² y la mezcla de unidades. Identificamos qué supuestos de venta y normativa faltan confirmar.</p><a href="#contacto" data-topic="Proyecto inmobiliario">Revisar un proyecto ↗</a></article>
-<article><span>03</span><h3>Abrir una sucursal</h3><p>Comparamos locales según población cercana, acceso, competencia y solapamiento con la red actual. Recibís una lista priorizada para visitar.</p><a href="#contacto" data-topic="Expansión comercial">Comparar ubicaciones ↗</a></article>
-</div>
-</section>
-<section id="ejemplo"><div class="wrap">
-<p class="eyebrow"><i></i>Simulador · Datos ficticios en USD</p>
-<div class="intro"><h2>El alquiler más alto,<br>¿rinde más?</h2><p>Dos departamentos, dos estructuras de costos. Mové los controles para ver cuánto cambia la renta de cada uno. Los ajustes se quedan en tu navegador.</p></div>
-<div class="sim">
-<form id="supuestos">
-<fieldset><legend>Supuestos del ejemplo</legend>
-<label for="vacio">Tiempo sin inquilino por año <output for="vacio" id="meses">1 mes</output></label><input id="vacio" type="range" min="0" max="6" value="1" step="0.5">
-<label for="gastos">Gastos extra al mes por unidad <output for="gastos" id="extra">USD 0</output></label><input id="gastos" type="range" min="0" max="160" value="0" step="5">
-<label for="ajuste">Descuento sobre el precio de B <output for="ajuste" id="rebaja">0 %</output></label><input id="ajuste" type="range" min="0" max="20" step="1" value="0">
-<button type="reset">Restablecer valores ↺</button></fieldset>
-</form>
-<div class="tabla">
-<table aria-label="Ejemplo de renta anual por departamento"><thead><tr><th scope="col">Departamento</th><th scope="col">A · 46 m²</th><th scope="col">B · 54 m²</th></tr></thead>
-<tbody><tr><th scope="row">Precio de compra</th><td>70.000</td><td id="precio">86.000</td></tr>
-<tr><th scope="row">Gastos de entrada</th><td>3.000</td><td>4.000</td></tr>
-<tr><th scope="row">Alquiler mensual</th><td>510</td><td>620</td></tr>
-<tr><th scope="row">Costo fijo mensual</th><td>70</td><td>110</td></tr>
-<tr><th scope="row">Renta anual estimada</th><td id="netoA">4.770</td><td id="netoB">5.500</td></tr></tbody>
-<tfoot><tr><th scope="row">Rendimiento anual</th><td id="tasaA">6,53 %</td><td id="tasaB">6,11 %</td></tr></tfoot></table>
-<p id="lectura" aria-live="polite"></p></div>
-</div>
-<details><summary>Cómo se calcula y qué queda fuera</summary>
-<p>Multiplicamos el alquiler por los meses ocupados y descontamos doce meses de gastos fijos y extras del propietario. Dividimos ese resultado anual por el precio de compra más los gastos de entrada. Solo el precio de B recibe el descuento.</p>
-<p>Este cálculo simplificado es previo a impuestos y financiamiento. Excluye reventa, inflación y variación cambiaria. Las cifras se inventaron para explicar el método. No representan ofertas, una tasación ni una promesa de rendimiento.</p></details>
-</div></section>
-<section class="wrap metodo" id="metodo"><div><p class="eyebrow"><i></i>Cómo trabajo</p><h2>Del aviso a la<br> mesa de negociación.</h2><p class="by">Nicolás Miranda Bastos<br><span>Consultoría inmobiliaria y expansión comercial</span></p></div>
-<ol><li><h3>Definimos la decisión</h3><p>Acordamos el objetivo, el plazo, la moneda y las alternativas. Antes de empezar te envío el alcance y los honorarios.</p></li>
-<li><h3>Revisamos la evidencia</h3><p>Distingo precios pedidos de operaciones cerradas. Un aviso que desaparece no prueba una venta. Si faltan contratos o hay duplicados, lo vas a ver en el informe.</p></li>
-<li><h3>Evaluamos escenarios</h3><p>Recibís una síntesis para decidir, los cálculos y las preguntas pendientes. Si la evidencia es insuficiente, identifico qué dato podría cambiar la conclusión.</p></li></ol>
-</section>
-<section id="contacto"><div class="wrap"><p class="eyebrow"><i></i>Consulta inicial</p><h2>Contame qué estás evaluando.</h2><p>Para empezar alcanza con la zona, el tipo de inmueble y el plazo que tenés para decidir. Reservá los contratos y los documentos personales para una instancia privada.</p>
-<div class="buttons"><a id="correo" href="mailto:nicolasmbast@gmail.com?subject=Consulta%20inmobiliaria%20en%20Santa%20Cruz" class="btn">Escribir a Nicolás <span aria-hidden="true">↗</span></a><a class="textlink" href="mailto:nicolasmbast@gmail.com">nicolasmbast@gmail.com</a></div></div></section>
-</main>
-<footer class="wrap"><span>Plusvalía SCZ &nbsp; / &nbsp; Santa Cruz de la Sierra</span><span>Consultoría independiente. No recibo ni administro capital de terceros.</span><a href="#inicio">Volver arriba ↑</a></footer>
-</body></html>
+<html lang="es-BO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plusvalía SCZ: cuánto pagar y qué construir en Santa Cruz</title><meta name="description" content="Análisis de compra de departamentos y de proyectos inmobiliarios en Santa Cruz de la Sierra, con la ciudad calculada manzano por manzano."><link rel="canonical" href="https://nicolas-miranda-b.github.io/plusvalia/">
+<meta property="og:title" content="Plusvalía SCZ: cuánto pagar y qué construir en Santa Cruz"><meta property="og:description" content="Análisis de compra de departamentos y de proyectos inmobiliarios en Santa Cruz de la Sierra, con la ciudad calculada manzano por manzano."><meta property="og:type" content="website"><meta property="og:url" content="https://nicolas-miranda-b.github.io/plusvalia/"><meta property="og:locale" content="es_BO"><meta property="og:site_name" content="Plusvalía SCZ">
+<meta property="og:image" content="https://nicolas-miranda-b.github.io/plusvalia/compartir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Santa Cruz de la Sierra en tres dimensiones, manzano por manzano."><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#4d0b20">
+<link rel="icon" href="marca.svg" type="image/svg+xml"><link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="estilo.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://nicolas-miranda-b.github.io/plusvalia/#org", "name": "Plusvalía SCZ", "url": "https://nicolas-miranda-b.github.io/plusvalia/", "logo": "https://nicolas-miranda-b.github.io/plusvalia/marca.svg", "email": "nicolasmbast@gmail.com", "founder": {"@type": "Person", "name": "Nicolás Miranda Bastos"}, "areaServed": {"@type": "City", "name": "Santa Cruz de la Sierra"}}, {"@type": "WebSite", "name": "Plusvalía SCZ", "url": "https://nicolas-miranda-b.github.io/plusvalia/", "inLanguage": "es-BO"}]}</script>
+<script src="js/ciudad.js" type="module"></script><script src="js/bolivia.js" type="module"></script><script src="js/contacto.js" defer></script></head>
+<body><a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cab encima osc"><a class="marca" href="index.html"><img src="marca.svg" width="34" height="34" alt="">Plusvalía SCZ</a><nav aria-label="Principal"><a href="ubicaciones.html">Ubicaciones</a><a href="comprar.html">Comprar</a><a href="constructoras.html">Construir</a><a href="datos.html">Datos</a></nav><a class="btn" href="#contacto">Consultar</a></header>
+<main id="contenido">
+<section class="ciudad osc"><canvas id="ciudad" tabindex="0" role="img" aria-label="Santa Cruz en tres dimensiones. Con las flechas se mueve el punto desde el que se mide el tiempo en auto."></canvas><div id="rotulos" aria-hidden="true"></div>
+<div class="titulo"><h1>Cuánto pagar y qué construir en Santa Cruz</h1><p>Calculo tu compra o tu proyecto antes de que comprometas el dinero. Con la ciudad entera: 35.279 manzanos, el Censo 2024 y la red de avenidas.</p><div class="botones"><a class="btn" href="comprar.html">Voy a comprar</a><a class="btn liso" href="constructoras.html">Voy a construir</a></div></div>
+<div class="zoom"><button type="button" id="acercar" aria-label="Acercar">+</button><button type="button" id="alejar" aria-label="Alejar">−</button></div>
+<div class="panel" id="ciudad-panel" data-capa="tiempo" hidden><p>A <span data-min>20</span> minutos en auto del punto amarillo viven</p><b class="grande" id="gente" aria-live="off"></b>
+<dl><div><dt>Hogares</dt><dd id="hogares"></dd></div><div><dt>Alquilan su vivienda</dt><dd id="alquilan"></dd></div></dl>
+<svg id="curva" viewBox="0 0 300 74" preserveAspectRatio="none" role="img" aria-label="Personas alcanzadas según los minutos de viaje, de 0 a 45"></svg>
+<label class="oculto" for="minutos">Minutos de viaje</label><input type="range" id="minutos" min="5" max="45" value="20">
+<fieldset class="capas" style="padding:0"><legend class="oculto">Qué muestra el mapa</legend><label><input type="radio" name="capa" value="tiempo" checked><span>Tiempo</span></label><label><input type="radio" name="capa" value="den"><span>Densidad</span></label><label><input type="radio" name="capa" value="alq"><span>Alquiler</span></label></fieldset>
+<div class="clave"><p class="k-tiempo">Más claro, más cerca. Mové el cursor o tocá la ciudad para cambiar el punto. Estimación sin tráfico.</p><p class="k-den">Más claro y más alto, más gente por km² según el Censo 2024.</p><p class="k-alq">Más claro, más hogares que alquilan: de 0 a 60 % o más, según el Censo 2024.</p></div></div></section>
+
+<section class="anios osc" id="anios"><h2>Bolivia casi triplicó su superficie urbana en cuarenta años</h2><p style="margin-top:18px">Cada cuadrado son 100 hectáreas de ciudad vistas por satélite. En amarillo, lo que aparece ese año. Tocá un departamento para entrar.</p>
+<div class="cuerpo"><div><canvas id="bolivia" role="img" aria-label="Mapa de Bolivia con la superficie urbana de cada municipio, de 1985 a 2025. Los datos están en la tabla."></canvas><div class="reloj"><button class="btn" type="button" id="andar">Reproducir</button><label class="oculto" for="anio">Año</label><input type="range" id="anio" min="0" max="40" value="0"></div></div>
+<div><label for="dep">Mostrar </label><select id="dep"><option value="-1">Toda Bolivia</option></select><div class="cifra"><b id="anio-txt">1985</b><div class="ha"><small>hectáreas urbanas</small><b id="ha-txt"></b></div></div>
+<svg id="serie" viewBox="0 0 380 174" role="img" aria-label="Hectáreas urbanas por año"></svg><p id="relato"></p><h3>Municipios que más sumaron, en hectáreas</h3><ul class="barras" id="municipios"></ul><h3>Cuánto crecieron entre 2012 y 2024</h3><ul class="barras" id="ritmo"></ul></div></div>
+<details><summary>Ver los nueve departamentos en una tabla</summary><div class="rueda"><table><thead><tr><th scope="col">Departamento</th><th scope="col">Hectáreas 1985</th><th scope="col">2005</th><th scope="col">2025</th><th scope="col">Veces</th><th scope="col">Habitantes 2024</th><th scope="col">Gente, 2012 a 2024</th><th scope="col">Superficie, 2012 a 2024</th></tr></thead><tbody id="tabla-dep"></tbody></table></div></details>
+<p style="margin-top:22px">Para mandar por WhatsApp: <a href="video/bolivia-vertical.mp4" download>video de Bolivia, 2 MB</a> y <a href="video/ciudad-vertical.mp4" download>video de Santa Cruz, 6 MB</a>.</p>
+<p class="nota" style="margin-top:18px">Superficie: MapBiomas Bolivia, colección 4, con imágenes Landsat. Es superficie de ciudad, no ventas ni precios. Entre 2021 y 2022 hay un salto en varios municipios que puede venir del método. <a href="datos.html">Cómo se leen estos datos</a></p></section>
+
+<section class="satelite osc" id="satelite"><h2>La ciudad, foto por foto, desde 1984</h2><p style="margin-top:18px">Una imagen de satélite por año. En magenta se ven techos, calles y suelo desnudo; en verde, plantas. Mirá cómo la mancha cruza cada anillo.</p><video controls muted playsinline preload="none" poster="img/landsat.webp" width="1280" height="720" aria-label="Imágenes de satélite de Santa Cruz de la Sierra, una por año, de 1984 a 2026" src="video/santa-cruz-landsat.mp4"></video><p class="nota" style="margin-top:14px">Imágenes Landsat, USGS y NASA, dominio público. Es infrarrojo, no color natural. Faltan 1985 y 1987 por nubes. Suelo desnudo no es lo mismo que obra. <a href="video/santa-cruz-landsat.mp4" download>Bajar el video, 5 MB</a></p></section>
+
+<section class="puertas"><div class="puerta"><h2>Hasta cuánto pagar por un departamento</h2><p>Ya elegiste uno, o dudás entre dos o tres. Calculo hasta cuánto conviene pagar según el alquiler, los gastos y una venta futura. Después te digo qué puede salir mal y qué papeles faltan.</p><a class="btn" href="comprar.html">Probar el simulador</a><figure><img src="img/precio.webp" width="1200" height="760" loading="lazy" alt="Simulador de compra: precio máximo y distribución de cuatro mil escenarios."></figure></div>
+<div class="puerta"><h2>Qué construir en un terreno</h2><p>Tenés un terreno o una preventa por lanzar. Estudio con qué proyectos vas a competir el día de la entrega y qué mezcla de unidades aguanta mejor si baja el precio o sube la obra.</p><a class="btn" href="constructoras.html">Armar un edificio</a><figure><img src="img/torre.webp" width="1200" height="760" loading="lazy" alt="Edificio en tres dimensiones con las unidades vendidas en color."></figure></div></section>
+
+<section class="par" id="independencia"><div><h2>No gano más si comprás</h2><p style="margin-top:18px">Mis honorarios los paga quien me consulta. No recibo comisión del vendedor, del agente ni de la constructora del edificio que mirás.</p></div>
+<table class="compara"><thead><tr><th scope="col"><span class="oculto">Tema</span></th><th scope="col">Un portal inmobiliario</th><th scope="col">Plusvalía SCZ</th></tr></thead><tbody><tr><th scope="row">Qué muestra</th><td data-de="Un portal">Avisos con el precio que pide el vendedor.</td><td data-de="Plusvalía">Cuánto aguanta pagar ese departamento con su alquiler y sus gastos.</td></tr><tr><th scope="row">Quién paga</th><td data-de="Un portal">Por lo general, quien publica.</td><td data-de="Plusvalía">Quien me consulta.</td></tr><tr><th scope="row">Precio de cierre</th><td data-de="Un portal">No suele figurar.</td><td data-de="Plusvalía">Se separa del precio pedido. Si no lo tengo, el informe lo dice.</td></tr><tr><th scope="row">Conclusión</th><td data-de="Un portal">La sacás vos, mirando avisos.</td><td data-de="Plusvalía">Escrita y con sus cálculos. Puede ser «no conviene».</td></tr></tbody></table></section>
+
+<section class="par raya" id="metodo"><div><h2>Del aviso a la mesa de negociación</h2><p style="margin-top:18px">Nicolás Miranda Bastos<br><span class="nota">Consultoría inmobiliaria</span></p></div><ol class="pasos"><li><div><h3>Definimos la decisión</h3><p>Acordamos el objetivo, el plazo, la moneda y las alternativas. Antes de empezar te envío por escrito el alcance, la fecha de entrega y los honorarios.</p></div></li><li><div><h3>Reviso la evidencia</h3><p>Distingo precios pedidos de operaciones cerradas. Un aviso que desaparece no prueba una venta. Si faltan contratos o hay duplicados, lo vas a ver en el informe.</p></div></li><li><div><h3>Evalúo escenarios</h3><p>Recibís una síntesis para decidir, los cálculos y las preguntas pendientes. Si la evidencia no alcanza, identifico qué dato podría cambiar la conclusión.</p></div></li></ol></section>
+<section class="contacto osc" id="contacto"><h2>Contame qué estás evaluando</h2><p>Para empezar alcanza con la zona, el tipo de inmueble y el plazo que tenés para decidir. No mandes contratos ni documentos personales en el primer correo.</p><div class="botones"><a class="btn" href="mailto:nicolasmbast@gmail.com?subject=Consulta%20por%20un%20departamento&amp;body=Hola%2C%20Nicol%C3%A1s%3A%0D%0A%0D%0AZona%3A%20%0D%0APrecio%20que%20piden%2C%20metros%20y%20dormitorios%3A%20%0D%0APara%20vivir%2C%20alquilar%20o%20revender%3A%20%0D%0AFecha%20en%20que%20tengo%20que%20decidir%3A%20">Escribir por una compra</a><a class="btn" href="mailto:nicolasmbast@gmail.com?subject=Consulta%20por%20un%20proyecto%20inmobiliario&amp;body=Hola%2C%20Nicol%C3%A1s%3A%0D%0A%0D%0AZona%20y%20superficie%20aproximada%20del%20terreno%3A%20%0D%0AEn%20qu%C3%A9%20etapa%20est%C3%A1%20%28idea%2C%20proyecto%2C%20preventa%20u%20obra%29%3A%20%0D%0AQu%C3%A9%20tengo%20que%20decidir%3A%20%0D%0AFecha%20en%20que%20tengo%20que%20decidir%3A%20">Escribir por un proyecto</a></div>
+<p class="nota">El botón abre tu correo con las preguntas ya escritas. También podés escribir a <a href="mailto:nicolasmbast@gmail.com">nicolasmbast@gmail.com</a>. <button type="button" class="texto-btn" data-copiar="nicolasmbast@gmail.com" hidden>Copiar correo</button></p></section></main>
+<footer><span>Plusvalía SCZ, Santa Cruz de la Sierra</span><span>No recibo ni administro capital de terceros.</span><a href="datos.html">Fuentes y licencias</a></footer></body></html>
