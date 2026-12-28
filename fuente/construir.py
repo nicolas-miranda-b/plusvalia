@@ -28,7 +28,7 @@ def pagina(nombre, titulo, desc, cuerpo, js=(), servicio=None, pre=""):
 {cuerpo}
 <footer><span>Plusvalía SCZ, Santa Cruz de la Sierra</span><span>No recibo ni administro capital de terceros.</span><a href="datos.html">Fuentes y licencias</a></footer></body></html>
 '''
-    (R / nombre).write_text(h, encoding="utf-8")
+    (R / nombre).write_text(h, encoding="utf-8", newline="\n")
 def campo(k, t, a, b, v, p=1): return f'<div class="campo"><label for="{k}">{t} <output id="{k}-v" for="{k}" aria-live="off"></output></label><input type="range" id="{k}" name="{k}" min="{a}" max="{b}" value="{v}" step="{p}"></div>'
 
 pagina("index.html", "Plusvalía SCZ: cuánto pagar y qué construir en Santa Cruz", "Análisis de compra de departamentos y de proyectos inmobiliarios en Santa Cruz de la Sierra, con la ciudad calculada manzano por manzano.", nav("index.html", True) + f'''
