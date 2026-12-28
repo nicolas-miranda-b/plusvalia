@@ -5,6 +5,7 @@ import { escena, motorDe, quieto, nf, rgb, $ } from './gl.js';
 const FONDO = '#4d0b20', SUELO = '#630f29', HIELO = rgb('#e4f7f8'), CERCA = rgb('#ffffff'), LEJOS = rgb('#93304c'), VIA = rgb('#8f2a45'), SOL = rgb('#ffd23f');
 // En orden de prioridad: si dos nombres se pisan, se ve el primero.
 const LUGARES = [['Plaza 24 de Septiembre', 0, 0], ['Urubó', -17.755, -63.232], ['Plan Tres Mil', -17.829, -63.12], ['Warnes', -17.5103, -63.1645], ['Cotoca', -17.7538, -62.9969], ['La Guardia', -17.8967, -63.3233], ['Viru Viru', -17.6448, -63.1354], ['Equipetrol', -17.7668, -63.1958]];
+export const LIMITE = 2000; // metros hasta la avenida más cercana
 const LAT0 = -17.7833, LON0 = -63.1821, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110650;
 export const aXY = (la, lo) => la ? [(lo - LON0) * KX / 100, -(la - LAT0) * KY / 100] : [0, 0];
 
@@ -19,6 +20,8 @@ export async function cargar(raiz = '') {
   // Gente por manzano: la del hexágono censal, repartida según la superficie.
   const sup = new Float64Array(J.hexagonos); for (let i = 0; i < M; i++) sup[D.hex[i]] += D.lado[i] ** 2;
   D.pob = new Float32Array(M); D.hog = new Float32Array(M); for (let i = 0; i < M; i++) { const h = D.hex[i], f = D.lado[i] ** 2 / sup[h]; D.pob[i] = (J.pob[h] || 0) * f; D.hog[i] = (J.hog[h] || 0) * f; }
+  // Las avenidas llegan hasta el borde de la ciudad. Más allá de 2 km el tiempo sería inventado: no se calcula.
+  D.lejos = new Uint8Array(M); for (let i = 0; i < M; i++) D.lejos[i] = Math.hypot(D.x[i] - D.nx[D.nudo[i]], D.y[i] - D.ny[D.nudo[i]]) * 2.5 > LIMITE ? 1 : 0;
   const dist = new Float32Array(N), monto = new Uint32Array(4 * E + 8), llave = new Float32Array(4 * E + 8);
   D.dist = dist;
   D.cercano = (x, z) => { let m = 1e18, k = 0; const X = x * 40, Y = -z * 40; for (let i = 0; i < N; i++) { const d = (D.nx[i] - X) ** 2 + (D.ny[i] - Y) ** 2; if (d < m) { m = d; k = i; } } return [k, Math.sqrt(m) * 2.5]; };
@@ -34,7 +37,7 @@ export async function cargar(raiz = '') {
   // Cuánta gente vive a cada minuto, de 0 a 45.
   D.alcance = () => {
     const pob = new Float64Array(46), hog = new Float64Array(46), alq = new Float64Array(46), con = new Float64Array(46);
-    for (let i = 0; i < M; i++) { const t = Math.min(45, Math.floor((dist[D.nudo[i]] + D.acc[i]) / 60)); pob[t] += D.pob[i]; hog[t] += D.hog[i]; const a = J.alq[D.hex[i]]; if (a != null) { alq[t] += D.hog[i] * a / 100; con[t] += D.hog[i]; } }
+    for (let i = 0; i < M; i++) { if (D.lejos[i]) continue; const t = Math.min(45, Math.floor((dist[D.nudo[i]] + D.acc[i]) / 60)); pob[t] += D.pob[i]; hog[t] += D.hog[i]; const a = J.alq[D.hex[i]]; if (a != null) { alq[t] += D.hog[i] * a / 100; con[t] += D.hog[i]; } }
     for (const v of [pob, hog, alq, con]) for (let t = 1; t < 46; t++) v[t] += v[t - 1];
     return { pob, hog, pctAlq: Array.from(alq, (x, t) => con[t] ? x / con[t] * 100 : null) };
   };
@@ -58,9 +61,9 @@ export function montar(lienzo, D, { rotulos, alCambiar } = {}) {
   let subida = quieto ? 1 : 0, nuevo = true;
   const mezcla = (c, i, a, b, k) => { c[i] = a[0] + (b[0] - a[0]) * k; c[i + 1] = a[1] + (b[1] - a[1]) * k; c[i + 2] = a[2] + (b[2] - a[2]) * k; };
   function calcular() {
-    const [n, d] = D.cercano(est.x, est.z); D.tiempos(n, d * 1.25 / 5);
-    for (let i = 0; i < M; i++) t[i] = Math.min(99, (D.dist[D.nudo[i]] + D.acc[i]) / 60);
-    for (let i = 0; i < E; i++) tv[i] = Math.min(99, (D.dist[D.a[i]] + D.dist[D.b[i]]) / 120);
+    const [n, d] = D.cercano(est.x, est.z); est.fuera = d > LIMITE; D.tiempos(n, d * 1.25 / 5);
+    for (let i = 0; i < M; i++) t[i] = est.fuera || D.lejos[i] ? 99 : Math.min(99, (D.dist[D.nudo[i]] + D.acc[i]) / 60);
+    for (let i = 0; i < E; i++) tv[i] = est.fuera ? 99 : Math.min(99, (D.dist[D.a[i]] + D.dist[D.b[i]]) / 120);
     nuevo = true; alCambiar?.(D.alcance(), est);
   }
   function pintar() {
@@ -98,6 +101,7 @@ const lienzo = $('#ciudad');
 if (lienzo && !window.GRABAR) (async () => {
   const D = await cargar(), sal = { gente: $('#gente'), hog: $('#hogares'), alq: $('#alquilan'), curva: $('#curva'), min: $('#min-txt') }; let ult;
   const pinta = () => {
+    const f = api.est.fuera; $('#fuera').hidden = !f; for (const e of [$('#pregunta'), sal.gente, sal.curva, document.querySelector('.panel dl')]) e.toggleAttribute('hidden', f); if (f) { for (const k of ['gente', 'hog', 'alq']) sal[k].textContent = 'sin dato'; return; }
     const m = api.est.min, { pob, hog, pctAlq } = ult; sal.gente.textContent = nf(Math.round(pob[m - 1] / 1000) * 1000); sal.hog.textContent = nf(Math.round(hog[m - 1] / 1000) * 1000); sal.alq.textContent = pctAlq[m - 1] == null ? 'sin dato' : nf(pctAlq[m - 1]) + ' %'; for (const e of document.querySelectorAll('[data-min]')) e.textContent = m; $('#minutos').style.setProperty('--p', (m - 5) / 40 * 100 + '%');
     const X = i => Math.max(0, i - 5) / 40 * 300, Y = v => 70 - v / 2.1e6 * 64; sal.curva.innerHTML = `<path class="area" d="M0 70${Array.from(pob, (v, i) => `L${X(Math.min(45, i + 1)).toFixed(1)} ${Y(v).toFixed(1)}`).join('')}V70Z"/><path class="corte" d="M${X(m)} 0V70"/><circle cx="${X(m)}" cy="${Y(pob[m - 1])}" r="4"/>`;
   };

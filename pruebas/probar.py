@@ -132,32 +132,6 @@ def extremos(pagina, base):
         comprobar(abs(vuelta / precio_ - 1) < 1e-4, f"a la tasa {tasa:.2f} % el valor es {vuelta:.0f} y no {precio_}")
 
 
-def ubicaciones(pagina, base):
-    """El cálculo del navegador contra el de Python, que usa la red sin simplificar, y las cuentas de la tabla entre sí."""
-    ref = json.loads((RAIZ / "pruebas/lugares_referencia.json").read_text(encoding="utf-8"))
-    pagina.goto(base + "ubicaciones.html")
-    pagina.wait_for_function("window.UBICACIONES && document.querySelector('#local tbody').children.length", timeout=90000)
-    v = pagina.evaluate("""async ref => { const { L } = window.UBICACIONES, me = { farmacia: await L.mercado('farmacia'), supermercado: await L.mercado('supermercado') };
-      return ref.map(s => { const [x, y] = L.aM(s.lat, s.lon), o = {}; for (const m in s.modos) for (const c in s.modos[m]) { const e = L.estudiar(x, y, m, +c); o[m + c] = [e.hogares, Object.values(e.comercios).reduce((a, b) => a + b)]; } for (const r in me) o[r] = L.evaluar(me[r], x, y); return o; }); }""", ref)
-    for s, o in zip(ref, v):
-        for m, cs in s["modos"].items():
-            for c, w in cs.items():
-                dif = abs(o[m + c][0] - w["hogares"])
-                comprobar(dif <= max(70, 0.05 * w["hogares"]), f"{s['sitio']}, {m} {c} min: el navegador da {o[m + c][0]:.0f} hogares y Python {w['hogares']}")
-        for r in ("farmacia", "supermercado"):
-            comprobar(abs(o[r]["equivalentes"] - s[r]["hogares_equivalentes"]) <= max(12, 0.05 * s[r]["hogares_equivalentes"]), f"{s['sitio']}, {r}: {o[r]['equivalentes']:.0f} contra {s[r]['hogares_equivalentes']}")
-    r = pagina.evaluate("""() => { const { L } = window.UBICACIONES, a = L.estudiar(-1500, 900, 'auto', 10), b = L.estudiar(-900, 700, 'auto', 10), s = L.solapar(a, b), l = L.estudiar(-1500, 900, 'auto', 10, true); return [a.hogares, b.hogares, s.soloA + s.ambos, s.soloB + s.ambos, s.union, l.hogares]; }""")
-    comprobar(abs(r[0] - r[2]) < 1 and abs(r[1] - r[3]) < 1 and r[4] <= r[0] + r[1] and r[5] >= r[0], f"el solapamiento no cierra: {r}")
-    # Mover un punto y cambiar de rubro actualiza la tabla
-    antes = pagina.inner_text("#tabla tbody")
-    pagina.select_option("#sitio-a", "Cotoca")
-    pagina.wait_for_function("t => document.querySelector('#tabla tbody').innerText !== t", arg=antes)
-    pagina.wait_for_function("document.querySelector('#mun-a').textContent === 'Cotoca'")
-    comprobar("dos municipios" in pagina.inner_text("#avisos"), "no avisa que son dos municipios")
-    pagina.check("[name=modo][value=pie]", force=True)
-    pagina.wait_for_function("!document.querySelector('#tabla tbody').innerText.includes('calle libre')")
-
-
 TIPOS = {"mono": (32, 1650, 210, 9), "1": (46, 1500, 120, 8), "2": (72, 1350, 60, 4), "3": (105, 1250, 40, 1.5)}
 MEZCLAS = {"A": (640, {"mono": 50, "1": 30, "2": 7}), "B": (610, {"1": 44, "2": 22}), "C": (590, {"1": 12, "2": 28, "3": 11})}
 
@@ -262,12 +236,24 @@ def ciudad(pagina, base):
       for (const [x, z] of [[0, 0], [-13, -14], [120, 60]]) {
         const [n, d] = D.cercano(x, z), a = Array.from(D.tiempos(n, d / 4)), pob = D.alcance().pob, t = new Float64Array(D.N).fill(1e9); t[n] = d / 4;
         for (let s = 1; s;) { s = 0; for (let e = 0; e < D.E; e++) { const w = D.seg[e] / 10, i = D.a[e], j = D.b[e]; if (t[i] + w < t[j] - 1e-9) { t[j] = t[i] + w; s = 1; } if (t[j] + w < t[i] - 1e-9) { t[i] = t[j] + w; s = 1; } } }
-        let peor = 0, g = 0; for (let i = 0; i < D.N; i++) peor = Math.max(peor, Math.abs(t[i] - a[i])); for (let i = 0; i < D.M; i++) if ((t[D.nudo[i]] + D.acc[i]) / 60 < 20) g += D.pob[i]; r.push([peor, g, pob[19], pob[45]]);
+        let peor = 0, g = 0; for (let i = 0; i < D.N; i++) peor = Math.max(peor, Math.abs(t[i] - a[i])); for (let i = 0; i < D.M; i++) if (Math.hypot(D.x[i] - D.nx[D.nudo[i]], D.y[i] - D.ny[D.nudo[i]]) * 2.5 <= 2000 && (t[D.nudo[i]] + D.acc[i]) / 60 < 20) g += D.pob[i]; r.push([peor, g, pob[19], pob[45]]);
       } return r; }""")
     for peor, g, pob, todo in r:
         comprobar(peor < 0.5, f"tiempos de viaje: difieren hasta {peor} s")
         comprobar(abs(g - pob) < 200, f"gente a 20 minutos: {pob} y la otra cuenta da {g}")
-        comprobar(abs(todo - 2060170) < 50, f"la gente total es {todo}")
+        comprobar(abs(todo - 1600208) < 50, f"la gente dentro del área calculada es {todo}")
+
+
+def fuera_de_la_red(pagina, base):
+    """Donde no llega la red de avenidas la página no puede decir que viven cero personas."""
+    pagina.goto(base + "index.html")
+    pagina.wait_for_function("window.CIUDAD && document.querySelector('#gente').textContent")
+    centro = pagina.inner_text("#gente")
+    for nombre, la, lo in (("Cotoca", -17.7538, -62.9969), ("Warnes", -17.5103, -63.1645), ("La Guardia", -17.8967, -63.3233)):
+        pagina.evaluate("async ([la, lo]) => { const { aXY } = await import(new URL('js/ciudad.js', location.href)); window.CIUDAD.mover(...aXY(la, lo)); }", [la, lo])
+        comprobar(pagina.is_visible("#fuera") and not pagina.is_visible("#gente") and pagina.text_content("#gente") == "sin dato", f"{nombre}: muestra una cifra fuera del área calculada")
+    pagina.evaluate("window.CIUDAD.mover(-13, -14)")
+    comprobar(not pagina.is_visible("#fuera") and pagina.inner_text("#gente") == centro and numero(centro) > 100000, f"al volver al centro dice {pagina.inner_text('#gente')} y antes {centro}")
 
 
 # --- Páginas
@@ -326,7 +312,7 @@ def paginas(navegador, base):
         if u.scheme == "mailto":
             comprobar(u.path == CORREO, f"{origen}: correo distinto en {h}")
         elif u.scheme:
-            comprobar(u.hostname in FUENTES and origen == "datos.html", f"{origen}: enlace externo {h}")
+            comprobar((u.hostname in FUENTES and origen == "datos.html") or h == "https://www.openstreetmap.org/copyright", f"{origen}: enlace externo {h}")
         else:
             destino = unquote(u.path) or origen
             comprobar((RAIZ / destino).is_file(), f"{origen}: no existe {h}")
@@ -349,7 +335,7 @@ def estructura(p, nombre):
     comprobar((RAIZ / d["og"].removeprefix(SITIO)).is_file(), f"{nombre}: falta la imagen para compartir")
     comprobar(d["h"].count(1) == 1 and all(b - a <= 1 for a, b in zip(d["h"], d["h"][1:])), f"{nombre}: orden de encabezados {d['h']}")
     comprobar(not d["sinAlt"] and not d["sinEtiqueta"] and not d["form"], f"{nombre}: imagen sin alt, control sin etiqueta o formulario que envía")
-    comprobar(nombre in ("index.html", "datos.html", "ubicaciones.html") or "ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
+    comprobar(nombre in ("index.html", "datos.html") or "ficticio" in p.inner_text("main").lower(), f"{nombre}: no avisa que los datos son ficticios")
     for x in d["ld"]:
         json.loads(x)
     p.keyboard.press("Tab")
@@ -392,7 +378,7 @@ def main():
         ciudad(navegador.new_page(), base)
         torre(navegador.new_page(), base)
         extremos(navegador.new_page(), base)
-        ubicaciones(navegador.new_page(), base)
+        fuera_de_la_red(navegador.new_page(), base)
         navegador.close()
     servidor.shutdown()
     for x in omitidas:
